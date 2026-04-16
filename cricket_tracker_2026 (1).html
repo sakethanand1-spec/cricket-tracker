@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Cricket Betting Tracker 2026</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:14px;background:#f5f5f7;color:#1a1a1a;min-height:100vh}
+:root{--navy:#0f1c2e;--gold:#e8b84b;--green:#22c55e;--red:#ef4444;--card:#fff;--border:#e5e7eb;--muted:#6b7280;--bg:#f5f5f7}
+.app{max-width:700px;margin:0 auto;padding:12px 12px 40px}
+.header{background:var(--navy);color:#fff;padding:16px 18px;border-radius:14px;margin-bottom:14px}
+.header h1{font-size:17px;font-weight:600;letter-spacing:.2px}
+.header .sub{font-size:11px;opacity:.55;margin-top:3px}
+.tabs{display:flex;gap:6px;margin-bottom:14px;overflow-x:auto;padding-bottom:2px;-webkit-overflow-scrolling:touch}
+.tabs::-webkit-scrollbar{display:none}
+.tab{padding:7px 15px;border-radius:20px;border:1px solid var(--border);background:#fff;cursor:pointer;font-size:13px;font-weight:500;color:var(--muted);white-space:nowrap;-webkit-tap-highlight-color:transparent}
+.tab.active{background:var(--navy);color:#fff;border-color:var(--navy)}
+.summary{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:14px}
+.stat{background:#fff;border-radius:12px;padding:12px 14px;border:1px solid var(--border)}
+.stat .lbl{font-size:10px;color:var(--muted);margin-bottom:4px;text-transform:uppercase;letter-spacing:.6px}
+.stat .val{font-size:22px;font-weight:600}
+.val.pos{color:var(--green)}.val.neg{color:var(--red)}
+.card{background:#fff;border-radius:14px;border:1px solid var(--border);padding:14px 16px;margin-bottom:12px}
+.card h3{font-size:13px;font-weight:600;margin-bottom:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.4px}
+.form-row{display:flex;flex-direction:column;gap:8px}
+.form-group label{font-size:11px;color:var(--muted);display:block;margin-bottom:3px;font-weight:500}
+.form-group input{width:100%;padding:9px 11px;border:1px solid var(--border);border-radius:9px;background:#fff;color:#1a1a1a;font-size:14px;-webkit-appearance:none}
+.form-group input:focus{outline:none;border-color:var(--navy)}
+.form-2col{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.form-3col{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.btn{padding:10px 18px;border-radius:10px;border:1px solid;cursor:pointer;font-size:14px;font-weight:600;text-align:center;-webkit-tap-highlight-color:transparent;transition:opacity .15s}
+.btn:active{opacity:.75}
+.btn.primary{background:var(--navy);color:#fff;border-color:var(--navy);width:100%;margin-top:4px}
+.btn.gold{background:var(--gold);color:#1a1000;border-color:var(--gold);width:100%}
+.btn.sm{padding:5px 10px;font-size:12px;font-weight:500;border-radius:8px}
+.btn.danger{background:transparent;color:var(--red);border-color:#fca5a5}
+.btn.sec{background:#f9fafb;color:#374151;border-color:var(--border)}
+.section-label{font-size:11px;font-weight:600;color:var(--muted);margin:14px 0 6px;text-transform:uppercase;letter-spacing:.5px}
+.hist-note{font-size:11px;color:var(--muted);font-style:italic;margin-bottom:6px;padding-left:2px}
+.bet-list{background:#fff;border-radius:14px;border:1px solid var(--border);overflow:hidden;margin-bottom:12px}
+.bet-item{padding:11px 14px;border-bottom:1px solid #f3f4f6;display:flex;flex-direction:column;gap:4px}
+.bet-item:last-child{border-bottom:none}
+.bet-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.bet-match{font-size:13px;font-weight:600;flex:1}
+.bet-pnl{font-size:13px;font-weight:700}
+.ppos{color:var(--green)}.pneg{color:var(--red)}
+.bet-meta{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.badge{display:inline-block;padding:2px 8px;border-radius:8px;font-size:11px;font-weight:600}
+.bw{background:#dcfce7;color:#15803d}.bl{background:#fee2e2;color:#b91c1c}
+.bp{background:#f1f5f9;color:#64748b}.bpush{background:#fef9c3;color:#854d0e}
+.blean{background:#fef3c7;color:#92400e}
+.bet-actions{display:flex;gap:6px;margin-top:2px}
+.date-sep{font-size:11px;font-weight:600;color:var(--muted);padding:6px 14px;background:#f9fafb;border-bottom:1px solid #f3f4f6;letter-spacing:.3px}
+.nodata{text-align:center;padding:30px 20px;color:var(--muted);font-size:13px}
+.sched-item{padding:10px 14px;border-bottom:1px solid #f3f4f6;display:flex;align-items:center;gap:10px}
+.sched-item:last-child{border-bottom:none}
+.sched-date{font-size:11px;color:var(--muted);min-width:44px;font-weight:500}
+.sched-info{flex:1}
+.sched-match{font-size:13px;font-weight:600}
+.sched-venue{font-size:11px;color:var(--muted);margin-top:1px}
+.sched-addbtn{padding:5px 12px;border-radius:10px;border:1px solid var(--border);background:#f9fafb;font-size:11px;font-weight:600;color:var(--navy);cursor:pointer;white-space:nowrap;-webkit-tap-highlight-color:transparent}
+.sched-group{font-size:10px;font-weight:700;color:var(--muted);padding:5px 14px;background:#f9fafb;border-bottom:1px solid #f3f4f6;text-transform:uppercase;letter-spacing:.6px}
+.lean-output{background:#f9fafb;border-radius:10px;padding:14px;font-size:13px;line-height:1.75;margin-top:12px;color:#1a1a1a;white-space:pre-wrap;min-height:60px}
+.lean-output.empty{color:var(--muted);font-style:italic}
+.lean-meta{font-size:11px;color:var(--muted);margin-top:8px}
+.sp{display:inline-block;width:13px;height:13px;border:2px solid rgba(26,16,0,.25);border-top-color:#1a1000;border-radius:50%;animation:spin .6s linear infinite;vertical-align:middle;margin-left:6px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.ii{width:100%;padding:7px 9px;border:1px solid var(--border);border-radius:8px;font-size:13px;background:#fff;color:#1a1a1a;-webkit-appearance:none}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="header">
+    <h1>Cricket Betting Tracker 2026</h1>
+    <div class="sub">IPL &amp; PSL — Live Dashboard</div>
+  </div>
+
+  <div class="tabs" id="tabBar">
+    <button class="tab active" onclick="switchTab('ipl',this)">🏏 IPL</button>
+    <button class="tab" onclick="switchTab('psl',this)">🟢 PSL</button>
+    <button class="tab" onclick="switchTab('leans',this)">✨ Get Leans</button>
+    <button class="tab" onclick="switchTab('sched_ipl',this)">📅 IPL Schedule</button>
+    <button class="tab" onclick="switchTab('sched_psl',this)">📅 PSL Schedule</button>
+  </div>
+
+  <div id="mainView"></div>
+</div>
+
+<script>
+const ANTHROPIC_API_KEY = 'YOUR_API_KEY_HERE'; // Replace with your key
+
+let currentTab = 'ipl';
+
+const HIST = {
+  ipl: [
+    {id:1001,date:'Mar 28',match:'RCB vs SRH',lean:'RCB',pct:58,odds:-138,wager:50,result:'loss',pnl:-50,note:'Bet against lean'},
+    {id:1002,date:'Mar 29',match:'MI vs KKR',lean:'Mumbai Indians',pct:65,odds:-200,wager:285,result:'win',pnl:142.5},
+    {id:1003,date:'Mar 30',match:'RR vs CSK',lean:'Rajasthan Royals',pct:63,odds:-150,wager:60,result:'win',pnl:40},
+    {id:1004,date:'Mar 31',match:'PBKS vs GT',lean:'Punjab Kings',pct:61,odds:-115,wager:100,result:'win',pnl:86.96},
+    {id:1005,date:'Apr 1',match:'LSG vs DC',lean:'Delhi Capitals',pct:58,odds:100,wager:150,result:'win',pnl:150},
+    {id:1006,date:'Apr 2',match:'KKR vs SRH',lean:'KKR',pct:57,odds:-120,wager:63,result:'loss',pnl:-63},
+    {id:1007,date:'Apr 3',match:'CSK vs PBKS',lean:'Punjab Kings',pct:63,odds:-148,wager:100,result:'win',pnl:67.57},
+    {id:1008,date:'Apr 4',match:'DC vs MI',lean:'Mumbai Indians',pct:58,odds:-190,wager:100,result:'loss',pnl:-100,note:'MI won — check bet'},
+    {id:1009,date:'Apr 4',match:'GT vs RR',lean:'Rajasthan Royals',pct:59,odds:-110,wager:72,result:'win',pnl:65.45},
+    {id:1010,date:'Apr 5',match:'SRH vs LSG',lean:'SRH',pct:61,odds:-150,wager:175,result:'loss',pnl:-175,note:'SRH won — check bet'},
+    {id:1011,date:'Apr 5',match:'RCB vs CSK',lean:'RCB',pct:67,odds:-144,wager:200,result:'win',pnl:138.89},
+    {id:1012,date:'Apr 6',match:'KKR vs PBKS',lean:'Punjab Kings',pct:63,odds:-145,wager:260,result:'push',pnl:0,note:'Abandoned — rain'},
+    {id:1013,date:'Apr 7',match:'RR vs MI',lean:'Mumbai Indians',pct:55,odds:-185,wager:50,result:'loss',pnl:-50,note:'RR won 11-over game'},
+    {id:1014,date:'Apr 8',match:'DC vs GT',lean:'Delhi Capitals',pct:62,odds:null,wager:93,result:'loss',pnl:-93},
+    {id:1015,date:'Apr 9',match:'KKR vs LSG',lean:'LSG',pct:62,odds:-125,wager:120,result:'win',pnl:96},
+    {id:1016,date:'Apr 10',match:'RR vs RCB',lean:'RCB',pct:57,odds:-125,wager:150,result:'loss',pnl:-150},
+    {id:1017,date:'Apr 11',match:'PBKS vs SRH',lean:'SRH',pct:null,odds:null,wager:136,result:'loss',pnl:-136,note:'PBKS won'},
+    {id:1018,date:'Apr 11',match:'CSK vs DC',lean:'DC',pct:null,odds:null,wager:178,result:'loss',pnl:-178,note:'CSK won 23 runs'},
+    {id:1019,date:'Apr 12',match:'LSG vs GT',lean:'GT',pct:null,odds:-130,wager:130,result:'win',pnl:100},
+    {id:1020,date:'Apr 12',match:'MI vs RCB',lean:'RCB',pct:null,odds:110,wager:50,result:'win',pnl:55},
+    {id:1021,date:'Apr 13',match:'SRH vs RR',lean:'SRH',pct:null,odds:110,wager:300,result:'win',pnl:330},
+    {id:1022,date:'Apr 14',match:'CSK vs KKR',lean:'CSK',pct:null,odds:-135,wager:67.5,result:'win',pnl:50},
+  ],
+  psl: [
+    {id:2001,date:'Mar 26',match:'Lahore vs Hyderabad',lean:'Lahore Qalandars',pct:62,odds:-172,wager:172,result:'win',pnl:100},
+    {id:2002,date:'Mar 27',match:'Karachi vs Quetta',lean:'Quetta Gladiators',pct:57,odds:110,wager:78,result:'loss',pnl:-78},
+    {id:2003,date:'Mar 28',match:'Zalmi vs Pindiz',lean:'Peshawar Zalmi',pct:59,odds:-138,wager:60,result:'win',pnl:43.48},
+    {id:2004,date:'Mar 28',match:'IU vs Multan',lean:'Islamabad United',pct:54,odds:-154,wager:53.48,result:'loss',pnl:-53.48},
+    {id:2005,date:'Mar 29',match:'Hyderabad vs Quetta',lean:'Quetta Gladiators',pct:60,odds:114,wager:50,result:'loss',pnl:-50,note:"Parlay with Women's game"},
+    {id:2006,date:'Mar 30',match:'Lahore vs Karachi',lean:'Lahore Qalandars',pct:61,odds:150,wager:27.5,result:'loss',pnl:-27.5},
+    {id:2007,date:'Apr 1',match:'Hyderabad vs Multan',lean:'Multan Sultans',pct:68,odds:-170,wager:100,result:'win',pnl:58.82},
+    {id:2008,date:'Apr 2',match:'IU vs Quetta',lean:'Quetta Gladiators',pct:57,odds:-122,wager:50,result:'loss',pnl:-50},
+    {id:2009,date:'Apr 3',match:'Karachi vs Pindiz',lean:'Karachi Kings',pct:63,odds:107,wager:57.3,result:'win',pnl:61.31,note:'Parlay with KKR'},
+    {id:2010,date:'Apr 4',match:'Lahore vs Multan',lean:'TBD',pct:null,odds:800,wager:30,result:'loss',pnl:-30},
+    {id:2011,date:'Apr 5',match:'IU vs Pindiz',lean:'Islamabad United',pct:62,odds:-155,wager:100,result:'win',pnl:64.52},
+    {id:2012,date:'Apr 6',match:'Multan vs Quetta',lean:'Multan Sultans',pct:62,odds:-144,wager:100,result:'win',pnl:69.44},
+    {id:2013,date:'Apr 7',match:'Multan vs Pindiz',lean:'Multan Sultans',pct:72,odds:-190,wager:100,result:'win',pnl:52.63},
+    {id:2014,date:'Apr 8',match:'Hyderabad vs Zalmi',lean:'Peshawar Zalmi',pct:64,odds:null,wager:50,result:'loss',pnl:-50,note:'Went against'},
+    {id:2015,date:'Apr 9',match:'IU vs Lahore',lean:'Islamabad United',pct:59,odds:-115,wager:50,result:'win',pnl:43.48},
+    {id:2016,date:'Apr 9',match:'Karachi vs Zalmi',lean:'Karachi Kings',pct:57,odds:null,wager:35.92,result:'loss',pnl:-35.92},
+    {id:2017,date:'Apr 11',match:'Quetta vs Pindiz',lean:'Quetta Gladiators',pct:62,odds:108,wager:60,result:'win',pnl:64.8},
+    {id:2018,date:'Apr 12',match:'Lahore vs Zalmi',lean:'TBD',pct:null,odds:null,wager:100,result:'loss',pnl:-100},
+    {id:2019,date:'Apr 13',match:'Karachi vs Hyderabad',lean:'TBD',pct:null,odds:102,wager:50,result:'win',pnl:51},
+    {id:2020,date:'Apr 14',match:'Hyderabad vs IU',lean:'TBD',pct:null,odds:null,wager:100,result:'loss',pnl:-100},
+  ]
+};
+
+const SCHED = {
+  ipl: [
+    {date:'Apr 15',match:'RCB vs LSG',venue:'Chinnaswamy, Bengaluru',m:23},
+    {date:'Apr 16',match:'MI vs PBKS',venue:'Wankhede, Mumbai',m:24},
+    {date:'Apr 17',match:'GT vs KKR',venue:'Narendra Modi, Ahmedabad',m:25},
+    {date:'Apr 18',match:'RCB vs DC',venue:'Chinnaswamy, Bengaluru',m:26},
+    {date:'Apr 18',match:'SRH vs CSK',venue:'Rajiv Gandhi, Hyderabad',m:27},
+    {date:'Apr 19',match:'KKR vs RR',venue:'Eden Gardens, Kolkata',m:28},
+    {date:'Apr 19',match:'PBKS vs LSG',venue:'New Chandigarh',m:29},
+    {date:'Apr 20',match:'GT vs MI',venue:'Narendra Modi, Ahmedabad',m:30},
+    {date:'Apr 21',match:'SRH vs DC',venue:'Rajiv Gandhi, Hyderabad',m:31},
+    {date:'Apr 22',match:'LSG vs RR',venue:'Ekana, Lucknow',m:32},
+    {date:'Apr 23',match:'MI vs CSK',venue:'Wankhede, Mumbai',m:33},
+    {date:'Apr 24',match:'RCB vs GT',venue:'Chinnaswamy, Bengaluru',m:34},
+    {date:'Apr 25',match:'DC vs PBKS',venue:'Arun Jaitley, Delhi',m:35},
+    {date:'Apr 25',match:'RR vs SRH',venue:'Sawai Mansingh, Jaipur',m:36},
+    {date:'Apr 26',match:'GT vs CSK',venue:'Narendra Modi, Ahmedabad',m:37},
+    {date:'Apr 26',match:'LSG vs KKR',venue:'Ekana, Lucknow',m:38},
+    {date:'Apr 27',match:'DC vs RCB',venue:'Arun Jaitley, Delhi',m:39},
+    {date:'Apr 28',match:'PBKS vs RR',venue:'New Chandigarh',m:40},
+    {date:'Apr 29',match:'MI vs SRH',venue:'Wankhede, Mumbai',m:41},
+    {date:'Apr 30',match:'GT vs RCB',venue:'Narendra Modi, Ahmedabad',m:42},
+    {date:'May 1',match:'RR vs DC',venue:'Sawai Mansingh, Jaipur',m:43},
+    {date:'May 2',match:'CSK vs PBKS',venue:'Chepauk, Chennai',m:44},
+    {date:'May 3',match:'KKR vs SRH',venue:'Eden Gardens, Kolkata',m:45},
+    {date:'May 3',match:'LSG vs MI',venue:'Ekana, Lucknow',m:46},
+    {date:'May 4',match:'DC vs GT',venue:'Arun Jaitley, Delhi',m:47},
+    {date:'May 5',match:'RCB vs KKR',venue:'Chinnaswamy, Bengaluru',m:48},
+    {date:'May 6',match:'SRH vs RR',venue:'Rajiv Gandhi, Hyderabad',m:49},
+    {date:'May 7',match:'PBKS vs CSK',venue:'New Chandigarh',m:50},
+    {date:'May 8',match:'MI vs DC',venue:'Wankhede, Mumbai',m:51},
+    {date:'May 9',match:'GT vs LSG',venue:'Narendra Modi, Ahmedabad',m:52},
+    {date:'May 10',match:'KKR vs RCB',venue:'Eden Gardens, Kolkata',m:53},
+    {date:'May 10',match:'RR vs PBKS',venue:'Sawai Mansingh, Jaipur',m:54},
+    {date:'May 11',match:'CSK vs SRH',venue:'Chepauk, Chennai',m:55},
+    {date:'May 12',match:'DC vs LSG',venue:'Arun Jaitley, Delhi',m:56},
+    {date:'May 13',match:'MI vs GT',venue:'Wankhede, Mumbai',m:57},
+    {date:'May 14',match:'SRH vs KKR',venue:'Rajiv Gandhi, Hyderabad',m:58},
+    {date:'May 15',match:'RCB vs PBKS',venue:'Chinnaswamy, Bengaluru',m:59},
+    {date:'May 16',match:'RR vs CSK',venue:'Sawai Mansingh, Jaipur',m:60},
+    {date:'May 17',match:'LSG vs DC',venue:'Ekana, Lucknow',m:61},
+    {date:'May 17',match:'GT vs SRH',venue:'Narendra Modi, Ahmedabad',m:62},
+    {date:'May 18',match:'KKR vs MI',venue:'Eden Gardens, Kolkata',m:63},
+    {date:'May 19',match:'PBKS vs RCB',venue:'New Chandigarh',m:64},
+    {date:'May 20',match:'CSK vs GT',venue:'Chepauk, Chennai',m:65},
+    {date:'May 21',match:'DC vs RR',venue:'Arun Jaitley, Delhi',m:66},
+    {date:'May 22',match:'SRH vs RCB',venue:'Rajiv Gandhi, Hyderabad',m:67},
+    {date:'May 23',match:'LSG vs PBKS',venue:'Ekana, Lucknow',m:68},
+    {date:'May 24',match:'MI vs RR',venue:'Wankhede, Mumbai',m:69},
+    {date:'May 24',match:'KKR vs DC',venue:'Eden Gardens, Kolkata',m:70},
+    {date:'May 26',match:'Qualifier 1 (TBD)',venue:'TBD',m:'Q1'},
+    {date:'May 27',match:'Eliminator (TBD)',venue:'TBD',m:'E'},
+    {date:'May 29',match:'Qualifier 2 (TBD)',venue:'TBD',m:'Q2'},
+    {date:'May 31',match:'Final (TBD)',venue:'TBD',m:'F'},
+  ],
+  psl: [
+    {date:'Apr 15',match:'Zalmi vs Quetta',venue:'Karachi (NSK)',m:19},
+    {date:'Apr 16',match:'Hyderabad vs Pindiz',venue:'Gaddafi, Lahore',m:20},
+    {date:'Apr 16',match:'Karachi vs IU',venue:'Karachi (NSK)',m:21},
+    {date:'Apr 17',match:'Lahore vs Quetta',venue:'Gaddafi, Lahore',m:22},
+    {date:'Apr 18',match:'Lahore vs Pindiz',venue:'Gaddafi, Lahore',m:23},
+    {date:'Apr 19',match:'Karachi vs Multan',venue:'Karachi (NSK)',m:24},
+    {date:'Apr 19',match:'Zalmi vs Quetta',venue:'Karachi (NSK)',m:25},
+    {date:'Apr 21',match:'Lahore vs Quetta',venue:'Gaddafi, Lahore',m:26},
+    {date:'Apr 22',match:'Hyderabad vs Pindiz',venue:'Gaddafi, Lahore',m:27},
+    {date:'Apr 23',match:'Lahore vs Quetta',venue:'Gaddafi, Lahore',m:28},
+    {date:'Apr 24',match:'Multan vs Pindiz',venue:'Gaddafi, Lahore',m:29},
+    {date:'Apr 25',match:'Karachi vs Zalmi',venue:'Karachi (NSK)',m:30},
+    {date:'Apr 25',match:'Lahore vs Zalmi',venue:'Gaddafi, Lahore',m:31},
+    {date:'Apr 26',match:'Hyderabad vs Pindiz',venue:'Gaddafi, Lahore',m:32},
+    {date:'Apr 26',match:'IU vs Multan',venue:'Karachi (NSK)',m:33},
+    {date:'Apr 28',match:'Qualifier (TBD)',venue:'Rawalpindi',m:'Q'},
+    {date:'Apr 29',match:'Eliminator 1 (TBD)',venue:'Gaddafi, Lahore',m:'E1'},
+    {date:'May 1',match:'Eliminator 2 (TBD)',venue:'Gaddafi, Lahore',m:'E2'},
+    {date:'May 3',match:'Final (TBD)',venue:'Gaddafi, Lahore',m:'F'},
+  ]
+};
+
+let newBets = {ipl:[], psl:[]};
+let leanCache = {text:'', ts:''};
+
+function loadStorage() {
+  try { const d = localStorage.getItem('bets_v5'); if(d) newBets = JSON.parse(d); } catch(e){}
+  try { const d = localStorage.getItem('lean_cache'); if(d) leanCache = JSON.parse(d); } catch(e){}
+}
+function saveStorage() {
+  try { localStorage.setItem('bets_v5', JSON.stringify(newBets)); } catch(e){}
+}
+
+function switchTab(t, el) {
+  currentTab = t;
+  document.querySelectorAll('.tab').forEach(x => x.classList.remove('active'));
+  el.classList.add('active');
+  render();
+}
+
+function calcPnl(b) {
+  if (b.pnl !== undefined && b.pnl !== null) return b.pnl;
+  if (b.result === 'pending' || !b.wager) return null;
+  if (b.result === 'loss') return -b.wager;
+  if (b.result === 'push') return 0;
+  if (!b.odds) return null;
+  return b.odds >= 0 ? b.wager * (b.odds/100) : b.wager * (100/Math.abs(b.odds));
+}
+
+function addBet() {
+  const league = (currentTab === 'ipl' || currentTab === 'psl') ? currentTab : 'ipl';
+  const match = document.getElementById('n_match').value.trim();
+  const lean = document.getElementById('n_lean').value.trim();
+  const pct = parseFloat(document.getElementById('n_pct').value) || null;
+  const odds = parseFloat(document.getElementById('n_odds').value) || null;
+  const wager = parseFloat(document.getElementById('n_wager').value) || 0;
+  if (!match || !lean) { alert('Enter match and lean team.'); return; }
+  newBets[league].push({
+    id: Date.now(),
+    date: new Date().toLocaleDateString('en-US', {month:'short', day:'numeric'}),
+    match, lean, pct, odds, wager, result: 'pending', pnl: null
+  });
+  ['n_match','n_lean','n_pct','n_odds','n_wager'].forEach(id => { document.getElementById(id).value = ''; });
+  saveStorage(); render();
+}
+
+function setResult(id, result, league) {
+  const b = newBets[league].find(x => x.id === id);
+  if (!b) return;
+  b.result = result;
+  if (result === 'win' && b.odds) b.pnl = b.odds >= 0 ? b.wager*(b.odds/100) : b.wager*(100/Math.abs(b.odds));
+  else if (result === 'loss') b.pnl = -b.wager;
+  else if (result === 'push') b.pnl = 0;
+  saveStorage(); render();
+}
+
+function updateOdds(id, val, league) {
+  const b = newBets[league].find(x => x.id === id);
+  if (b) { b.odds = parseFloat(val) || null; saveStorage(); }
+}
+
+function updateWager(id, val, league) {
+  const b = newBets[league].find(x => x.id === id);
+  if (b) { b.wager = parseFloat(val) || 0; saveStorage(); }
+}
+
+function deleteBet(id, league) {
+  if (!confirm('Delete this bet?')) return;
+  newBets[league] = newBets[league].filter(x => x.id !== id);
+  saveStorage(); render();
+}
+
+function prefill(match, targetLeague) {
+  const tabIdx = {ipl:0, psl:1};
+  const tabs = document.querySelectorAll('.tab');
+  switchTab(targetLeague, tabs[tabIdx[targetLeague]]);
+  setTimeout(() => {
+    const el = document.getElementById('n_match');
+    if (el) { el.value = match; el.focus(); }
+  }, 100);
+}
+
+function render() {
+  const mv = document.getElementById('mainView');
+  if (currentTab === 'leans') { renderLeans(mv); return; }
+  if (currentTab === 'sched_ipl') { renderSched('ipl', mv); return; }
+  if (currentTab === 'sched_psl') { renderSched('psl', mv); return; }
+
+  const league = currentTab;
+  const hist = HIST[league];
+  const fresh = newBets[league];
+  const all = [...hist, ...fresh];
+  const settled = all.filter(b => b.result === 'win' || b.result === 'loss');
+  const wins = settled.filter(b => b.result === 'win').length;
+  const totalW = all.reduce((s,b) => s + (b.wager||0), 0);
+  const net = all.map(b => calcPnl(b)).filter(x => x !== null).reduce((s,x) => s+x, 0);
+  const wr = settled.length > 0 ? Math.round(wins/settled.length*100) : 0;
+
+  let html = `<div class="summary">
+    <div class="stat"><div class="lbl">Net P&L</div><div class="val ${net>=0?'pos':'neg'}">${net>=0?'+':''}$${net.toFixed(0)}</div></div>
+    <div class="stat"><div class="lbl">Win Rate</div><div class="val">${wr}% <span style="font-size:14px;font-weight:400;color:var(--muted)">(${wins}/${settled.length})</span></div></div>
+    <div class="stat"><div class="lbl">Total Bets</div><div class="val">${all.length}</div></div>
+    <div class="stat"><div class="lbl">Wagered</div><div class="val">$${totalW.toFixed(0)}</div></div>
+  </div>`;
+
+  html += `<div class="card">
+    <h3>Add Bet</h3>
+    <div class="form-row">
+      <div class="form-group"><label>Match</label><input id="n_match" placeholder="e.g. RCB vs LSG" autocomplete="off"/></div>
+      <div class="form-group"><label>Lean Team</label><input id="n_lean" placeholder="e.g. RCB" autocomplete="off"/></div>
+      <div class="form-3col">
+        <div class="form-group"><label>Lean %</label><input id="n_pct" type="number" placeholder="57" inputmode="decimal"/></div>
+        <div class="form-group"><label>Odds</label><input id="n_odds" type="number" placeholder="-120" inputmode="decimal"/></div>
+        <div class="form-group"><label>Wager $</label><input id="n_wager" type="number" placeholder="50" inputmode="decimal"/></div>
+      </div>
+      <button class="btn primary" onclick="addBet()">Add Bet</button>
+    </div>
+  </div>`;
+
+  if (fresh.length > 0) {
+    html += `<div class="section-label">New Bets</div>`;
+    html += buildBetList(fresh, league, true);
+  }
+
+  const histNet = hist.map(b => calcPnl(b)).filter(x => x !== null).reduce((s,x) => s+x, 0);
+  html += `<div class="section-label">Historical (to Apr 14)</div>`;
+  html += `<div class="hist-note">${hist.length} bets · ${histNet >= 0 ? '+' : ''}$${histNet.toFixed(0)} P&L</div>`;
+  html += buildBetList(hist, league, false);
+
+  mv.innerHTML = html;
+}
+
+function buildBetList(data, league, editable) {
+  if (!data.length) return `<div class="bet-list"><div class="nodata">No bets yet.</div></div>`;
+  let html = '<div class="bet-list">';
+  let lastDate = '';
+  data.slice().reverse().forEach(b => {
+    if (b.date !== lastDate) {
+      html += `<div class="date-sep">${b.date}</div>`;
+      lastDate = b.date;
+    }
+    const pnl = calcPnl(b);
+    const pnlStr = pnl === null ? '—' : `${pnl >= 0 ? '+' : ''}$${Math.abs(pnl).toFixed(0)}`;
+    const pnlClass = pnl === null ? '' : pnl >= 0 ? 'ppos' : 'pneg';
+    const badge = b.result === 'win' ? '<span class="badge bw">Win</span>' :
+                  b.result === 'loss' ? '<span class="badge bl">Loss</span>' :
+                  b.result === 'push' ? '<span class="badge bpush">Push</span>' :
+                  '<span class="badge bp">Pending</span>';
+    const noteIcon = b.note ? ` <span title="${b.note}" style="color:#9ca3af;font-size:11px">⚠</span>` : '';
+
+    html += `<div class="bet-item">
+      <div class="bet-top">
+        <span class="bet-match">${b.match}${noteIcon}</span>
+        <span class="bet-pnl ${pnlClass}">${pnlStr}</span>
+      </div>
+      <div class="bet-meta">
+        <span class="badge blean">${b.lean || 'TBD'}</span>
+        ${b.pct ? `<span style="font-size:11px;color:var(--muted)">${b.pct}%</span>` : ''}
+        ${b.odds ? `<span style="font-size:11px;color:var(--muted)">Odds: ${b.odds}</span>` : ''}
+        <span style="font-size:11px;color:var(--muted)">$${b.wager}</span>
+        ${badge}
+      </div>`;
+
+    if (editable) {
+      html += `<div class="bet-actions">
+        <button class="btn sm sec" onclick="setResult(${b.id},'win','${league}')">W</button>
+        <button class="btn sm sec" onclick="setResult(${b.id},'loss','${league}')">L</button>
+        <button class="btn sm sec" onclick="setResult(${b.id},'push','${league}')">Push</button>
+        <button class="btn sm danger" onclick="deleteBet(${b.id},'${league}')">✕</button>
+      </div>`;
+    }
+    html += '</div>';
+  });
+  html += '</div>';
+  return html;
+}
+
+function renderLeans(mv) {
+  const today = new Date().toLocaleDateString('en-US', {weekday:'long', month:'long', day:'numeric', year:'numeric'});
+  mv.innerHTML = `
+    <div class="card">
+      <div style="margin-bottom:4px">
+        <div style="font-size:15px;font-weight:700">Today's Leans</div>
+        <div style="font-size:11px;color:var(--muted);margin-top:2px">${today}</div>
+      </div>
+      <button class="btn gold" id="leanBtn" onclick="fetchLean()" style="margin-top:12px">Get Today's Leans</button>
+      <div class="lean-output ${leanCache.text ? '' : 'empty'}" id="leanOut">${leanCache.text || "Tap the button to get IPL & PSL leans for today's matches."}</div>
+      ${leanCache.ts ? `<div class="lean-meta">Last fetched: ${leanCache.ts}</div>` : ''}
+    </div>
+    <div class="card" style="margin-top:4px">
+      <div style="font-size:12px;color:var(--muted);line-height:1.6">
+        <strong style="color:#374151">How to get leans:</strong> The button above calls the Claude API directly. You need to add your Anthropic API key to this file (replace <code>YOUR_API_KEY_HERE</code> in the script). Or just ask Claude in the chat — it's faster and includes live match data.
+      </div>
+    </div>`;
+}
+
+async function fetchLean() {
+  const btn = document.getElementById('leanBtn');
+  const out = document.getElementById('leanOut');
+  if (!btn || !out) return;
+
+  if (ANTHROPIC_API_KEY === 'YOUR_API_KEY_HERE') {
+    out.classList.remove('empty');
+    out.textContent = "No API key set. Open this HTML file, find 'YOUR_API_KEY_HERE' near the top of the script, and replace it with your Anthropic API key. Or just ask Claude directly in the chat for today's leans!";
+    return;
+  }
+
+  btn.innerHTML = 'Fetching<span class="sp"></span>';
+  btn.disabled = true;
+  out.classList.remove('empty');
+  out.textContent = "Asking Claude for today's leans...";
+
+  const today = new Date().toLocaleDateString('en-US', {weekday:'long', month:'long', day:'numeric', year:'numeric'});
+  try {
+    const resp = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-api-key': ANTHROPIC_API_KEY, 'anthropic-version': '2023-06-01', 'anthropic-dangerous-direct-browser-access': 'true' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 800,
+        messages: [{role:'user', content:`Today is ${today}. You are my cricket betting analyst for IPL 2026 and PSL 2026. Give me concise bullet-point leans for today's matches. Format: • [Match] → [Lean team] (~X%) — [1 key reason]. Keep each line short.`}]
+      })
+    });
+    const data = await resp.json();
+    const text = data.content?.[0]?.text || 'No response.';
+    out.textContent = text;
+    const ts = new Date().toLocaleTimeString('en-US', {hour:'2-digit', minute:'2-digit'});
+    leanCache = {text, ts};
+    try { localStorage.setItem('lean_cache', JSON.stringify(leanCache)); } catch(e){}
+  } catch(e) {
+    out.textContent = 'Error — try again, or ask Claude in the chat.';
+  }
+  btn.innerHTML = 'Get Today\'s Leans';
+  btn.disabled = false;
+}
+
+function renderSched(league, mv) {
+  const sched = SCHED[league];
+  let html = `<div class="bet-list">`;
+  let lastMonth = '';
+  sched.forEach(s => {
+    const month = s.date.split(' ')[0];
+    const isPlayoff = isNaN(s.m);
+    if (month !== lastMonth) {
+      html += `<div class="sched-group">${isPlayoff ? 'Playoffs' : month + ' 2026'}</div>`;
+      lastMonth = month;
+    }
+    html += `<div class="sched-item">
+      <span class="sched-date">${s.date}</span>
+      <div class="sched-info">
+        <div class="sched-match">${league === 'ipl' && !isPlayoff ? `<span style="font-size:10px;color:var(--muted);margin-right:4px">M${s.m}</span>` : ''}${s.match}</div>
+        <div class="sched-venue">${s.venue}</div>
+      </div>
+      ${!isPlayoff ? `<button class="sched-addbtn" onclick="prefill('${s.match.replace(/'/g,"\\'")}','${league}')">+ Bet</button>` : ''}
+    </div>`;
+  });
+  html += '</div>';
+  mv.innerHTML = html;
+}
+
+loadStorage();
+render();
+</script>
+</body>
+</html>
